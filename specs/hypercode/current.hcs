@@ -39,7 +39,7 @@ ScopedWork:
   source: "crates/hunter-fs-core/src/work.rs"
   boundary_spec: "hunter.fs.work"
 TaskQueue:
-  implementation: "WorkQueue<T>, LIFO, optional nonblocking task/weight limits; default compatibility is unbounded"
+  implementation: "WorkQueue<T>, WorkSchedule::DepthFirst (default) or Hybrid with host WorkLane classifier, optional nonblocking task/weight limits; default compatibility is unbounded"
   folded_into: "hunter.fs.work"
 WorkerLaunch:
   implementation: "spawn_workers + worker_count; caller-owned thread Scope"
@@ -81,7 +81,7 @@ SubtreeProgress:
   source: "crates/hunter-fs-core/src/subtree.rs"
   boundary_spec: "hunter.fs.subtree_progress"
 ByteAggregation:
-  implementation: "add_bytes saturating u64 + set_bytes"
+  implementation: "bytes snapshot + add_bytes saturating u64 + set_bytes"
   folded_into: "hunter.fs.subtree_progress"
 CompletionReadiness:
   implementation: "pending directory/root flags + is_ready/is_completed"
@@ -185,7 +185,7 @@ ScanAssembly:
   launch_source: "crates/hunter-fs-core/src/launch.rs"
   boundary_spec: "hunter.fs.scan_assembly"
 GuardedQueue:
-  implementation: "with_scan_session/with_scan_session_limits; caller-selected queue limits and capped workers after preparation"
+  implementation: "with_scan_session/with_scan_session_limits/with_scan_session_schedule; caller-selected queue limits and capped workers after preparation"
   folded_into: "hunter.fs.scan_assembly"
 SingleLaunch:
   implementation: "consuming ScanSession::run; no Clone; scoped join before return"

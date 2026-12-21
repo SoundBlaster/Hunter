@@ -3,7 +3,7 @@ kind: BoundarySpec
 metadata:
   id: hunter.fs.subtree_progress
   title: Host-announced subtree size and completion progress
-  version: 0.1.0-draft.1
+  version: 0.1.0-draft.2
   status: draft
 intent:
   summary: Accumulate a selected subtree's bytes, track host-announced pending directories
@@ -28,14 +28,14 @@ interfaces:
   inbound:
   - id: progress
     kind: library
-    summary: SubtreeProgress add_bytes/set_bytes/mark_partial, add_pending_directory,
+    summary: SubtreeProgress bytes/add_bytes/set_bytes/mark_partial, add_pending_directory,
       finish_pending_directory, finish_root, is_ready/is_completed and complete(force_partial)
       -> Option<SubtreeCompletion>.
   outbound: []
 constraints:
 - id: byte_math
   level: MUST
-  statement: Start at zero; add_bytes uses saturating u64 addition, set_bytes replaces
+  statement: Start at zero. Reading bytes returns the current total without affecting readiness or completion. add_bytes uses saturating u64 addition, set_bytes replaces
     the total. Host chooses consistent byte units and supplies membership/deduplication;
     the helper performs no metadata reads or independent size estimation.
 - id: readiness
