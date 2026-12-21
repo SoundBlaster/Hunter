@@ -3,7 +3,7 @@ kind: BoundarySpec
 metadata:
   id: hunter.fs.directory_listing
   title: Owned directory listing acquisition
-  version: 0.1.0-draft.3
+  version: 0.1.0-draft.4
   status: draft
 intent:
   summary: Collect host-opened directory entries and path-qualified errors while
@@ -40,6 +40,9 @@ interfaces:
       return BoundedDirectoryListing with owned prefix, original visitor outcome,
       optional typed limit and retained estimated weight. Event visitors receive
       a budget stop predicate.
+  - id: pages
+    kind: library
+    summary: collect_directory_event_pages separates full child pages from the final listing.
   outbound: []
 constraints:
 - id: ownership
@@ -84,6 +87,13 @@ constraints:
     admitted entry/context survives an over-budget observer error. Preserve retained
     raw paths and I/O error identity. Limits do not bound an already-created event,
     opaque context/error allocations, iterator internals or whole-process RSS.
+- id: paging
+  level: MUST
+  statement: The opt-in page collector hands nonempty child buffers to the host
+    before exceeding entry or weight capacity. Preserve context, ordered errors,
+    error weight and error quota across pages. Reject an entry too large for an
+    empty page with retained errors. Return the last page in the listing. Hosts
+    release each page synchronously and supply their own cancellation check.
 - id: bounded_stop
   level: MUST
   statement: Portable limited collection combines host and budget cancellation at

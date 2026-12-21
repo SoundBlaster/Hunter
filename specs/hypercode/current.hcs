@@ -126,7 +126,7 @@ DirectoryAcquisition:
   source: "crates/hunter-fs-core/src/listing.rs"
   boundary_spec: "hunter.fs.directory_listing"
 OrderedCollection:
-  implementation: "collect_directory + visit_directory; one owned children/errors listing"
+  implementation: "collect_directory + visit_directory; prefix or synchronous child pages with shared context and error budget"
   folded_into: "hunter.fs.directory_listing"
 ContextObservation:
   implementation: "synchronous entry/context observer; errors retain child and context"
@@ -224,7 +224,7 @@ ResponseInterpretation:
   implementation: "ScanEngine Adapter delegates coordinator protocol; host decodes controls/results"
   folded_into: "hunter.fs.scan_engine"
 BranchPreparation:
-  implementation: "ScanHandler prepare returns Abandon/Complete/Traverse; common routing with opaque branch"
+  implementation: "ScanHandler prepare returns Abandon/Complete/Traverse; optional route_pages reuses routing and immediate selection without branch completion"
   folded_into: "hunter.fs.scan_engine"
 DeferredResolution:
   implementation: "engine-owned PendingSelection; original-slot selected measurement and host completion"
