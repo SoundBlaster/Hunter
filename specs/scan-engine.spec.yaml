@@ -3,7 +3,7 @@ kind: BoundarySpec
 metadata:
   id: hunter.fs.scan_engine
   title: Composed serial scan engine
-  version: 0.1.0-draft.2
+  version: 0.1.0-draft.3
   status: draft
 intent:
   summary: Compose root/task coordination, child routing and selected metadata resolution around one opaque host.
@@ -49,6 +49,13 @@ constraints:
     Complete records ignored speculative work if promised, then calls finish_directory.
     Traverse releases interpreted errors, routes original children through host hooks,
     and preserves stop prefix cleanup with no directory completion on stop.
+- id: pages
+  level: MUST
+  statement: After Traverse preparation the optional route_pages hook supplies extra
+    children with page-local indices. Route through the same tasks, branch and
+    selected backend. Resolve selected entries immediately without consuming the
+    original measurement or completing the directory. Rejection requires host
+    stop. The original listing alone completes the branch.
 - id: measurement
   level: MUST
   statement: Empty unselected work records an ignored promised measurement and
