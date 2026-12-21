@@ -3,14 +3,14 @@ kind: BoundarySpec
 metadata:
   id: hunter.fs.scan_assembly
   title: Guarded queue and scoped worker session assembly
-  version: 0.1.0-draft.3
+  version: 0.1.0-draft.4
   status: draft
 intent:
   summary: Compose a same-thread guard/backend scope with one owned queue and one scoped launch.
 scope:
   boundedContext: filesystem_acquisition
   includes:
-  - with_scan_session/with_scan_session_limits, consuming ScanSession::run/run_engine, ScanChannel and EngineLaunch.
+  - with_scan_session/with_scan_session_limits/with_scan_session_schedule, consuming ScanSession::run/run_engine, ScanChannel and EngineLaunch.
   excludes:
   - Root selection policy, task semantics, product status interpretation, worker effects, payload-byte accounting and whole-process resource budgets.
 provides:
@@ -39,7 +39,8 @@ interfaces:
 constraints:
 - id: ordering
   level: MUST
-  statement: Enter guard then prepare backend before constructing an empty queue and
+  statement: A host may inject a queue schedule at assembly without changing limits or worker lifetime.
+    Enter guard then prepare backend before constructing an empty queue and
     selecting available parallelism capped by a positive host maximum. Run body on
     caller thread. Consuming launch token starts helpers then workers then coordinator;
     stop helpers, close queue and join before returning coordinator result to body.
